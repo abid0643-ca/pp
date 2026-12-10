@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pump Khata Ledger</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Pump Khata Ledger</h1>
+      <p>Company -> Contractor -> Vehicle (1-200)</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-sm btn-green" onclick="exportBackup()">Backup</button>
+      <button class="btn-sm" onclick="resetDemoData()">Reset</button>
+    </div>
+  </header>
+
+  <nav>
+    <button id="tab-dashboard" class="active" onclick="switchTab('dashboard')">1. Ledgers</button>
+    <button id="tab-entry" onclick="switchTab('entry')">2. + Fuel / Pay</button>
+    <button id="tab-manage" onclick="switchTab('manage')">3. Party / Gadi</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: DASHBOARD -->
+    <section id="view-dashboard">
+      <div class="banner">
+        <span>Total Market Udhaar</span>
+        <h2 id="grand-total">₹0</h2>
+      </div>
+      <div class="breadcrumb">
+        <button onclick="showCompanies()">All Companies</button>
+        <span id="crumb-company"></span>
+        <span id="crumb-contractor"></span>
+      </div>
+      <div id="hierarchy-container"></div>
+    </section>
+
+    <!-- TAB 2: ADD ENTRY -->
+    <section id="view-entry" class="hidden card">
+      <h3 class="section-title">New Diesel / Payment Entry</h3>
+      <form id="entryForm" onsubmit="saveEntry(event)">
+        <div class="form-group">
+          <label>Entry Type</label>
+          <div class="grid-2">
+            <label class="radio-box radio-red">
+              <input type="radio" name="entryType" value="UDHAAR" checked onchange="toggleFuelFields()" /> Udhaar (Fuel)
+            </label>
+            <label class="radio-box radio-green">
+              <input type="radio" name="entryType" value="JAMA" onchange="toggleFuelFields()" /> Jama (Pay)
+            </label>
+          </div>
+        </div>
+
+        <div id="vehicle-select-box" class="form-group">
+          <label>Select Vehicle (Gaadi No.)</label>
+          <select id="entryVehicle" onchange="autoFillPartyInfo()"></select>
+          <p id="autoLinkDisplay" class="auto-link-text"></p>
+        </div>
+
+        <div id="contractor-select-box" class="form-group hidden">
+          <label>Select Contractor (For Payment)</label>
+          <select id="entryContractorOnly"></select>
+        </div>
+
+        <div id="fuel-details" class="grid-2 form-group">
+          <div>
+            <label>Fuel Type</label>
+            <select id="fuelType">
+              <option value="Diesel">Diesel</option>
+              <option value="Petrol">Petrol</option>
+              <option value="Oil/DEF">Oil / DEF</option>
+            </select>
+          </div>
+          <div>
+            <label>Liters</label>
+            <input type="number" step="0.01" id="liters" placeholder="e.g. 50" />
+          </div>
+        </div>
+
+        <div class="grid-2 form-group">
+          <div>
+            <label>Amount (₹) *</label>
+            <input type="number" id="amount" required placeholder="4500" />
+          </div>
+          <div>
+            <label>Date</label>
+            <input type="date" id="entryDate" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Upload Slip / Meter Photo</label>
+          <input type="file" id="slipPhoto" accept="image/*" capture="environment" onchange="previewImage(event)" />
+          <img id="photoPreview" class="hidden" alt="Slip Preview" />
+        </div>
+
+        <div class="form-group">
+          <label>Driver Name / Slip No.</label>
+          <input type="text" id="notes" placeholder="Slip #402 - Driver Raju" />
+        </div>
+
+        <button type="submit" class="btn-primary">Save Entry</button>
+      </form>
+    </section>
+
+    <!-- TAB 3: MANAGE ENTITIES -->
+    <section id="view-manage" class="hidden">
+      <div class="card">
+        <label>1. Add Main Company</label>
+        <div class="flex-gap">
+          <input type="text" id="newCompanyName" placeholder="e.g. ABC Infrastructure" />
+          <button class="btn-inline" onclick="addCompany()">Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>2. Add Contractor under Company</label>
+        <select id="manageCompanySelect" class="mb-2"></select>
+        <div class="flex-gap">
+          <input type="text" id="newContractorName" placeholder="Contractor Name" />
+          <button class="btn-inline" onclick="addContractor()">Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>3. Add Vehicle (1-200) to Contractor</label>
+        <select id="manageContractorSelect" class="mb-2"></select>
+        <div class="flex-gap">
+          <input type="text" id="newVehicleNo" placeholder="GJ-18-AT-1234" class="uppercase" />
+          <button class="btn-inline" onclick="addVehicle()">Add</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="photoModal" class="hidden" onclick="this.classList.add('hidden')">
+    <img id="modalImg" alt="Zoomed Slip" />
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
